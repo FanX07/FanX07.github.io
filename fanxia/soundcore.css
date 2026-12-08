@@ -291,3 +291,23 @@
 
 @font-face{font-family:"HarmonyOS Sans SC";font-weight:300;src:url("assets/soundcore/fonts/HarmonyOS_Sans_SC_Light-subset.ttf")}@font-face{font-family:"HarmonyOS Sans SC";font-weight:400;src:url("assets/soundcore/fonts/HarmonyOS_Sans_SC_Regular-subset.ttf")}@font-face{font-family:"HarmonyOS Sans SC";font-weight:500;src:url("assets/soundcore/fonts/HarmonyOS_Sans_SC_Medium-subset.ttf")}@font-face{font-family:"HarmonyOS Sans SC";font-weight:700;src:url("assets/soundcore/fonts/HarmonyOS_Sans_SC_Bold-subset.ttf")}@font-face{font-family:Inter;src:url(assets/soundcore/fonts/Inter.ttf);font-weight:100 900}@font-face{font-family:"JetBrains Mono";src:url(assets/soundcore/fonts/JetBrainsMono.ttf);font-weight:100 800}
 .soundcore-main>.canvas-shell{margin-top:-128px}.soundcore-main p{margin:0}.design-canvas>[data-node-id]{background:transparent!important}
+
+
+/* Narrative content retains the existing 1512px canvas, 1190px content width and type scale. */
+.soundcore-main .sound-hero{position:absolute;left:161px;top:885px;width:1190px;margin:0}
+.soundcore-main .sound-hero img{width:100%;height:auto}
+.sound-story{position:absolute;left:161px;top:1643px;width:1190px;display:flex;flex-direction:column;gap:200px;font:400 20px/1.5 Inter,Arial,sans-serif;color:#333847;letter-spacing:-.4px}
+.sound-story .sound-section{display:flex;flex-direction:column;gap:48px}
+.sound-story h2{font:700 36px/1.5 "HarmonyOS Sans SC",Inter,Arial,sans-serif;color:#000;letter-spacing:0}
+.sound-story h3{font:600 26px/1.5 Inter,Arial,sans-serif;color:#111;letter-spacing:-.4px}
+.sound-story .sound-block{display:flex;flex-direction:column;gap:30px}
+.sound-story p{margin:0;overflow-wrap:break-word}
+.sound-story figure{display:block;margin:0;min-width:0;width:100%}
+.sound-story figure img{display:block;width:100%;height:auto;max-width:100%}
+.sound-story figcaption{display:flex;gap:32px;padding-top:24px;font-size:20px;line-height:1.5;color:#666}
+.sound-story figcaption p{flex:1;min-width:0}
+.sound-story .sound-split{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:start}
+.sound-story .sound-copy{display:flex;flex-direction:column;gap:30px}
+.sound-story .sound-color-result{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center}
+.sound-story .sound-purple{display:flex;flex-direction:column;justify-content:space-between;gap:64px;background:#7343dd;color:#fff;padding:36px 40px}
+.sound-story .sound-color-code{font-size:64px;line-height:1.2;letter-spacing:-2px}
