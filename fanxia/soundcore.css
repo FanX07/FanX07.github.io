@@ -311,3 +311,20 @@
 .sound-story .sound-color-result{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center}
 .sound-story .sound-purple{display:flex;flex-direction:column;justify-content:space-between;gap:64px;background:#7343dd;color:#fff;padding:36px 40px}
 .sound-story .sound-color-code{font-size:64px;line-height:1.2;letter-spacing:-2px}
+
+
+/* Restore the portfolio's generous section and content-group spacing. */
+.soundcore-main .sound-hero video{display:block;width:100%;height:auto;object-fit:contain;background:transparent}
+.sound-story{top:1788px;gap:300px}
+.sound-story .sound-section{gap:64px}
+.sound-story .sound-block{gap:40px}
+.sound-story .sound-block>figure{margin-top:40px}
+.sound-story .sound-section>.sound-block~.sound-block,
+.sound-story .sound-section>figure+figure,
+.sound-story .sound-section>.sound-block+figure,
+.sound-story .sound-section>figure+.sound-block,
+.sound-story .sound-section>p+.sound-block{margin-top:136px}
+.sound-story .sound-copy{gap:40px}
+.sound-story .sound-image-row{display:grid;gap:28px;align-items:start;min-width:0}
+.sound-story .sound-image-grid{display:grid;grid-template-columns:1fr 1fr;gap:64px 40px;align-items:start}
+.sound-story .sound-image-row>img,.sound-story .sound-image-grid>img{width:100%;height:auto;min-width:0;max-width:100%}
