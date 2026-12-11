@@ -1,0 +1,116 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EcoTale · Interactive Exhibition</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;color:#243a32;background:#e6ebdf}.galleryframe{position:relative;height:100vh;min-height:480px;overflow:hidden}canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}header{position:absolute;left:24px;top:18px;pointer-events:none}h1{font-family:Georgia,serif;margin:0;font-size:30px}header p{font-size:13px;margin:8px 0}.panel{position:absolute;right:18px;top:20px;width:240px;padding:18px;background:#fffff3ed;border-radius:14px;z-index:2}.panel h2{font-family:Georgia,serif;font-size:22px;margin:8px 0}.panel p{font-size:13px;line-height:1.5}.controls{position:absolute;bottom:18px;left:18px;display:flex;gap:6px;flex-wrap:wrap;z-index:3}button{border:1px solid #a9b99d;background:#fafbf0;color:#243a32;border-radius:24px;padding:9px 13px;cursor:pointer}.worldpin{position:absolute;transform:translate(-50%,-100%);width:28px;height:28px;padding:0;background:#335744;color:white;border:2px solid white;font-weight:bold}.worldpin.on{background:#ad4927}@media(max-width:650px){.panel{top:80px;right:10px;width:180px;padding:12px}.panel p{font-size:12px}header{left:14px}header p{max-width:230px}.controls{bottom:10px;left:10px}}
+.worldpin{display:none!important}</style><div class="galleryframe"><canvas id="gallery3d" aria-label="Interactive ten-stop EcoTale exhibition"></canvas><header><h1>EcoTale</h1><p>Ten stops · Drag to rotate · Scroll to zoom</p></header><aside class="panel"><small id="counter"></small><h2 id="name"></h2><p id="brief"></p></aside><div class="controls"><button id="reset">Reset view</button><button id="view3d">Gallery view</button><button id="viewplan">Floor plan</button><button id="spin">Auto-rotate</button><button id="full">Full route</button></div></div><div class="map" hidden></div><script>const stops=[["Begin with the outdoor map", "Start here if you cannot visit the gardens today. Borrow an iPad and try scanning a model before following the indoor route.", "The poster introduces EcoTale. Beside it, the map locates the five outdoor tasks in Urbana. At the desk, visitors pick up a puzzle base and practise aiming the iPad at a miniature. The same gesture will open a different experience at each of the five task benches.", ["poster", "map"]], ["Plant hunt at the Idea Garden", "Scan the garden miniature to reveal three plant forms. Look for a soft-stemmed plant, a woody shrub and a tree.", "The pavilion gives visitors a landmark they can recognise on the map. On the tablet, the three plant forms appear together so visitors can compare how they grow. The printed Plant Hunt sign supplies the prompt. Completing it earns the first puzzle piece.", ["plant", "task1", "puzzle"]], ["Milkweed and monarchs", "Scan the monarch to see the plant it depends on. Follow the butterfly from the flower to the leaves where its young feed.", "The model draws attention to the adult butterfly. The AR view expands the frame to include milkweed. Its nectar feeds adults and its leaves feed monarch caterpillars. Visitors use the second task sign to describe that relationship and collect a puzzle piece.", ["ar", "task2", "puzzle"]], ["An open zine", "Set down the tablet and read a spread from the EcoTale zine.", "The open spread brings the scale of the exhibition down to the size of a reader\u2019s hands. I place it after the monarch task so visitors can spend time with the printed illustrations before the next station asks them for a story of their own.", ["zine", "zineGarden", "zineWildlife", "zineCulture", "zineCommunity"]], ["Encounters with wildlife", "Scan the white-tailed deer to open a collection of wildlife encounters. What animal do you remember seeing in Illinois?", "At this bench, visitors can read a short account from another participant and contribute an encounter of their own. The deer gives people a concrete starting point for remembering a place, a sound or a meeting along a path. The third task earns another puzzle piece.", ["deer", "task3", "puzzle"]], ["The garden in photographs", "Two views of the Idea Garden bring the outdoor setting back into the room.", "The entrance photograph places the visitor on the path beneath the garden sign. The planting-bed photograph moves closer, filling the frame with colour and foliage. Hung together, the two views connect the miniature at Stop 2 with the scale and texture of the garden itself.", ["garden", "bed"]], ["Nature and cultural memory", "Scan the Japanese sweet to discover stories about nature, food and tradition. What seasonal detail reminds you of home?", "A model wagashi introduces the tea-garden chapter. Visitors can explore cultural stories on the tablet, then add a memory of a food, plant or seasonal ritual from their own lives. The Japan House sign frames the question. Completing the fourth task earns a puzzle piece.", ["sweet", "task4", "puzzle"]], ["An action for nature", "Scan the northern cardinal to explore ways to volunteer. Choose an activity you would like to try outdoors.", "The cardinal leads from noticing birds to caring for their habitat. The proposed screen groups volunteer activities such as garden care and bird counts. The printed sign asks how a visitor might act with family or friends. This is the fifth puzzle task.", ["bird", "task5", "puzzle"]], ["EcoTale on screen", "The wall video introduces the app, then takes viewers outdoors through footage recorded along the route.", "The proposed loop pairs a screen recording of opening a task with footage of its outdoor setting. A visitor arriving midway can recognise the garden from the earlier photographs and see how a prompt on the device leads back into the landscape.", ["ui", "app"]], ["Visitor voices and takeaways", "The route ends at the photo wall. Read earlier visitors\u2019 messages, leave a note and choose an illustrated sticker or postcard.", "Photographs of earlier participants put faces and places alongside the proposed display of handwritten responses. The guestbook sits directly below. At the same table, visitors can take a sticker or send someone the Idea Garden postcard, carrying a piece of the outdoor route beyond the museum.", ["responses", "sticker", "gift"]]];let index=10;function show(i){index=i;document.getElementById('counter').textContent=i<10?'STOP '+String(i+1).padStart(2,'0'):'THE EXHIBITION';document.getElementById('name').textContent=i<10?stops[i][0]:'Explore EcoTale';document.getElementById('brief').textContent=i<10?stops[i][1]:'Follow ten stops, from the introduction desk through five puzzle tasks, the zine, photography and video, to participant photographs and takeaways.';if(window.changeSceneStop)window.changeSceneStop(i)}document.getElementById('full').onclick=()=>show(10);show(10);</script><script>(function(){
+const c=document.querySelector('#gallery3d'),gl=c.getContext('webgl',{antialias:true,alpha:false});
+if(!gl)return; const vs=gl.createShader(gl.VERTEX_SHADER);gl.shaderSource(vs,'attribute vec3 p; void main(){gl_Position=vec4(p,1.0);}');gl.compileShader(vs);
+const fs=gl.createShader(gl.FRAGMENT_SHADER);gl.shaderSource(fs,'precision mediump float; uniform vec4 color; void main(){gl_FragColor=color;}');gl.compileShader(fs);
+const program=gl.createProgram();gl.attachShader(program,vs);gl.attachShader(program,fs);gl.linkProgram(program);gl.useProgram(program);const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);const position=gl.getAttribLocation(program,'p');gl.enableVertexAttribArray(position);gl.vertexAttribPointer(position,3,gl.FLOAT,false,0,0);const colorLocation=gl.getUniformLocation(program,'color');gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
+function rgba(hex){if(hex[0]!=='#')return [0.4,0.5,0.3,1];let t=hex.slice(1);if(t.length===3)t=[...t].map(c=>c+c).join('');return [parseInt(t.slice(0,2),16)/255,parseInt(t.slice(2,4),16)/255,parseInt(t.slice(4,6),16)/255,1]}
+function vertex(p){let q=proj(...p);return [q[0]/w*2-1,1-q[1]/h*2,-q[2]/30]}
+function paint(vertices,color,mode){gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices.flat()),gl.DYNAMIC_DRAW);gl.uniform4fv(colorLocation,rgba(color));gl.drawArrays(mode||gl.TRIANGLE_FAN,0,vertices.length)}let w,h,dpr,angle=-.66,tilt=.67,zoom=1,spin=false,drag=false,moved=false,lastX,lastY,clicks=[],queue=null;const exhibits=[{x:-8.1,z:-1.2,type:'garden'},{x:-5.4,z:2.1,type:'butterfly'},{x:-2.4,z:-2,type:'deer'},{x:.6,z:1.8,type:'wagashi'},{x:4,z:-2.65,type:'bird'}];
+function resize(){dpr=Math.min(devicePixelRatio||1,2);w=c.clientWidth;h=c.clientHeight;c.width=w*dpr;c.height=h*dpr;gl.viewport(0,0,c.width,c.height)}
+function proj(x,y,z){x+=2;let X=x*Math.cos(angle)-z*Math.sin(angle),Z=x*Math.sin(angle)+z*Math.cos(angle);let s=Math.min(w/20.8,h/15.2)*zoom;return [w*.5+X*s,h*.56+(Z*Math.sin(tilt)-y*Math.cos(tilt))*s,Z*Math.cos(tilt)+y*Math.sin(tilt)]}
+function poly(points,color){paint(points.map(vertex),color)}
+function line(a,b,color,width=1){let A=vertex(a),B=vertex(b),dx=(B[0]-A[0])*w,dy=(B[1]-A[1])*h,len=Math.hypot(dx,dy)||1,nx=-dy/len*width/w,ny=dx/len*width/h;paint([[A[0]+nx,A[1]+ny,A[2]],[A[0]-nx,A[1]-ny,A[2]],[B[0]-nx,B[1]-ny,B[2]],[B[0]+nx,B[1]+ny,B[2]]],color)}
+function ball(x,y,z,r,color){let q=vertex([x,y,z]),s=Math.min(w/20.8,h/15.2)*zoom,vertices=[q];for(let i=0;i<=24;i++){let t=i*Math.PI*2/24;vertices.push([q[0]+Math.cos(t)*r*s*2/w,q[1]+Math.sin(t)*r*s*2/h,q[2]-.0001])}paint(vertices,color)}
+
+function box(x,y,z,a,b,d,col){
+let x0=x-a/2,x1=x+a/2,z0=z-d/2,z1=z+d/2,y0=y,y1=y+b;
+poly([[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0]],col[1]);
+poly([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],col[1]);
+poly([[x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0]],col[2]);
+poly([[x1,y0,z0],[x1,y0,z1],[x1,y1,z1],[x1,y1,z0]],col[2]);
+poly([[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]],col[0]);
+}
+function grass(x,y,z,seed){for(let i=0;i<7;i++){let t=i*1.7+seed,dx=Math.sin(t)*.11,dz=Math.cos(t*1.3)*.1;line([x,y,z],[x+dx,y+.12+(i%3)*.04,z+dz],i%3?'#8da744':'#d4bd43',1.4)}}
+function flower(x,y,z,color){line([x,y,z],[x,y+.3,z],'#6e913e',2);for(let i=0;i<5;i++){let a=i*6.28/5;ball(x+Math.cos(a)*.055,y+.32+Math.sin(a)*.045,z,.045,color)}ball(x,y+.32,z,.035,'#d3aa3b')}
+function animal(e){let {x,z,type}=e,y=1.05;if(type==='garden'){box(x,y,z,.48,.23,.4,['#d8c09a','#ae8663','#9c7357']);for(const sign of [-1,1])poly([[x-.3,y+.22,z+sign*.25],[x+.3,y+.22,z+sign*.25],[x+.3,y+.46,z],[x-.3,y+.46,z]],'#985f44')}if(type==='deer'){ball(x,y+.25,z,.19,'#c88654');line([x-.11,y+.2,z],[x-.12,y+.02,z],'#9e6c45',4);line([x+.11,y+.2,z],[x+.12,y+.02,z],'#9e6c45',4);ball(x+.17,y+.42,z,.12,'#d79a65');line([x+.14,y+.49,z],[x+.1,y+.7,z],'#634934',2);line([x+.1,y+.6,z],[x+.02,y+.68,z],'#634934',2);line([x+.22,y+.49,z],[x+.26,y+.7,z],'#634934',2)}if(type==='butterfly'){flower(x,y,z,'#ea9eb0');line([x,y+.42,z],[x,y+.7,z],'#4a3b2c',2);ball(x-.1,y+.68,z,.105,'#e9a13e');ball(x+.1,y+.68,z,.105,'#e9a13e');ball(x,y+.68,z,.04,'#453526')}if(type==='bird'){ball(x,y+.24,z,.16,'#c95446');ball(x+.13,y+.32,z,.1,'#d96050');ball(x+.22,y+.32,z,.045,'#e6b04a');line([x-.1,y+.24,z],[x-.25,y+.32,z],'#a8443e',5)}if(type==='wagashi'){box(x,y,z,.6,.05,.48,['#c1bba6','#948c78','#aca48d']);for(let j=0;j<5;j++){const t=j*Math.PI*2/5;ball(x+.105*Math.cos(t),y+.16,z+.105*Math.sin(t),.11,'#eda6b1')}ball(x,y+.22,z,.055,'#f3d37f')}flower(x-.4,y,z+.18,'#e6a7ae');flower(x+.38,y,z-.16,'#ecc651');grass(x+.28,y,z+.25,1);grass(x-.27,y,z-.2,4)}
+function station(e,i){let {x,z}=e;box(x,0,z,1.90,.95,1.03,['#e6e0c9','#d8d3bc','#c4c7ad']);for(let j=0;j<14;j++){let t=j/13;grass(x-.91+t*1.82,1,z-.5,j);grass(x-.91+t*1.82,1,z+.5,j+2)}for(let j=0;j<8;j++){let t=j/7;grass(x-.94,1,z-.48+t*.96,j+3);grass(x+.94,1,z-.48+t*.96,j+5)}animal(e);
+// The puzzle box rests on the top surface, near the corner.
+box(x+.72,.96,z-.29,.34,.16,.28,['#e9be53','#d3a341','#b98f36']);line([x+.60,1.13,z-.29],[x+.84,1.13,z-.29],'#fff5d1',2);
+// A separate low sign stands in front of the pedestal, below the figures.
+let sx=x-.95,sz=z+.81;line([sx,0,sz],[sx,.65,sz],'#718168',3);box(sx,.57,sz,.55,.25,.045,['#fbfaf0','#f7f7eb','#d9dfd0']);line([sx-.2,.73,sz+.03],[sx+.2,.73,sz+.03],'#9fac93',2);line([sx-.2,.67,sz+.03],[sx+.12,.67,sz+.03],'#c1cbb7',2);let p=proj(x,1,z);clicks.push({x:p[0],y:p[1],i})}
+function welcomeDesk(){let x=-9.8,z=-3.86;box(x,0,z,1.8,.75,.56,['#f2efe1','#dedbc9','#cbcdb9']);
+// Two loan iPads and a printed instruction card.
+box(x-.43,.76,z,.52,.04,.34,['#344c49','#344c49','#263b37']);box(x-.43,.81,z,.42,.015,.26,['#80a99e','#80a99e','#80a99e']);
+box(x+.05,.76,z,.4,.04,.29,['#3d514b','#344c49','#263b37']);box(x+.05,.81,z,.31,.015,.21,['#91b4a6','#91b4a6','#91b4a6']);
+box(x+.55,.76,z,.31,.03,.33,['#faf9ed','#ececde','#d9ddca']);line([x+.44,.8,z-.09],[x+.66,.8,z-.09],'#809781',1.5);line([x+.44,.8,z],[x+.63,.8,z],'#a4b29b',1.5)}
+function guestDesk(){let x=6.08,z=.13;box(x,0,z,.67,.78,1.5,['#f2efe1','#dedbc9','#cbcdb9']);
+// Open guest book, pen and a small sticker gift box.
+box(x,.79,z-.34,.45,.045,.43,['#fcfbef','#f0edda','#e0decb']);line([x-.2,.84,z-.34],[x+.2,.84,z-.34],'#c3c4ae',1);line([x+.23,.85,z-.52],[x+.23,.85,z-.2],'#66735b',2);
+box(x,.79,z+.34,.43,.17,.39,['#e9be53','#d3a341','#b98f36']);ball(x,.98,z+.34,.07,'#f7eac4');ball(x+.1,.98,z+.31,.055,'#e79b80')}
+
+function wallCorners(x, z, y, width, height) {
+  return [[x,y,z],[x,y,z+width],[x,y+height,z+width],[x,y+height,z]];
+}
+function visitorWall() {
+  const panel = (x,z,y,w,h,color) => poly(wallCorners(x,z,y,w,h),color);
+  panel(6.85,-1.8,1.03,2.42,1.25,'#566455');
+  panel(6.84,-1.76,1.07,2.34,1.17,'#cab99a');
+  // Six mounted print mockups; the strokes suggest writing without inventing quotations.
+  for(let i=0;i<6;i++) {
+    const z=-1.64+(i%3)*.76, y=1.15+Math.floor(i/3)*.55;
+    panel(6.82,z,y,.61,.46,'#fffaf0');
+    panel(6.81,z+.045,y+.08,.52,.33,['#e4d7b7','#dce5d8','#f0dacf'][i%3]);
+    for(let j=0;j<3;j++) line([6.80,y+.16+j*.065,z+.095],[6.80,y+.17+j*.065,z+.36+(j%2)*.09],'#928e7f',1);
+    panel(6.79,z+.22,y+.42,.17,.065,'#d7ad5b');
+  }
+}
+function hitsVisitorWall(x,y) {
+  if(Math.sin(angle)>=0) return false;
+  const corners=wallCorners(6.84,-1.8,1.03,2.42,1.25).map(p=>proj(...p));
+  let inside=false;
+  for(let i=0,j=3;i<4;j=i++){
+    const [ax,ay]=corners[i], [bx,by]=corners[j];
+    if((ay>y)!==(by>y) && x<(bx-ax)*(y-ay)/(by-ay)+ax) inside=!inside;
+  }
+  return inside;
+}
+
+const frame=c.parentElement;
+frame.classList.add('ready');
+document.querySelector('.map').hidden=true;
+resize();
+new ResizeObserver(resize).observe(frame);
+const desks=[[-9.8,-3.86],[-8.1,-1.2],[-5.4,2.1],[-4.85,-4.76],[-2.4,-2],[-1.3,-4.76],[.6,1.8],[4,-2.65],[3.1,-4.76],[6.86,-.65]];
+const walks=[[-10.3,-2.95],[-8.15,-.12],[-5.4,3.18],[-4.85,-3.9],[-2.4,-.9],[-1.3,-3.9],[.6,2.91],[4,-1.55],[3.1,-3.9],[5.48,.5]];
+const bends=[[],[[-9.35,-2.35],[-9.35,-.12]],[[-6.7,1],[-6.7,3.18]],[[-4.15,3.18],[-4.15,-3.9]],[[-3.6,-3.9],[-3.6,-.9]],[[-1.15,-.9],[-1.15,-3.9]],[[-.7,-3.9],[-.7,2.91]],[[1.95,2.91],[2.25,-1.55]],[[2.72,-1.55],[2.72,-3.9]],[[5.45,-3.9]]];
+const paths=walks.map((end,i)=>[i?walks[i-1]:[-10.65,-1.75],...bends[i],end]);
+const pins=desks.map((_,i)=>{
+ const b=document.createElement('button');b.className='worldpin';b.textContent=i+1;b.setAttribute('aria-label','Stop '+(i+1)+' '+stops[i][0]);frame.append(b);
+ b.onclick=()=>show(i);return b;
+});
+let started=performance.now(),animateIndex=index;
+window.changeSceneStop=i=>{animateIndex=i;started=performance.now()};
+function trail(){
+ const progress=matchMedia('(prefers-reduced-motion:reduce)').matches?1:Math.min(1,(performance.now()-started)/850);
+ paths.forEach((path,i)=>{
+ if(i>animateIndex)return;
+ const t=(i===animateIndex?progress:1)*(path.length-1);
+ for(let j=0;j<Math.ceil(t);j++){
+ const [x,z]=path[j],[xx,zz]=path[j+1],k=Math.min(1,t-j);
+ line([x,.035,z],[x+(xx-x)*k,.035,z+(zz-z)*k],'#b04e2e',4);
+ }
+ });
+ pins.forEach((b,i)=>{const [x,z]=desks[i],q=proj(x,[3,5,8,9].includes(i)?2.18:1.42,z);b.style.left=q[0]+'px';b.style.top=q[1]+'px';b.classList.toggle('on',i===index||index===stops.length)});
+}
+c.onpointerdown=e=>{drag=true;lastX=e.clientX;lastY=e.clientY;c.setPointerCapture(e.pointerId)};
+c.onpointermove=e=>{if(!drag)return;angle+=(e.clientX-lastX)*.006;tilt=Math.max(.32,Math.min(1.5,tilt+(e.clientY-lastY)*.005));lastX=e.clientX;lastY=e.clientY};
+c.onpointerup=c.onpointercancel=()=>drag=false;
+document.getElementById('view3d').onclick=()=>{angle=-.66;tilt=.67};
+c.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.55,Math.min(2.4,zoom-e.deltaY*.001))},{passive:false});
+document.getElementById('spin').onclick=()=>{spin=!spin;document.getElementById('spin').textContent=spin?'Pause rotation':'Auto-rotate'};
+document.getElementById('reset').onclick=()=>{angle=-.66;tilt=.67;zoom=1};
+document.getElementById('viewplan').onclick=()=>{angle=0;tilt=1.5};
+function draw(){gl.clearColor(.90,.92,.88,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);poly([[-11,0,-5],[7,0,-5],[7,0,5],[-11,0,5]],'#d3d9c9');for(let i=-10;i<=6;i++)line([i,0,-5],[i,0,5],'#c8d0be',.6);for(let i=-4;i<=4;i++)line([-11,0,i],[7,0,i],'#c8d0be',.6);
+// L-shaped exhibition wall, two connected panels
+// Flat wall surfaces: subdivisions have no separate side faces or visible seams.
+for(let i=0;i<72;i++){let x=-11+i*.25;poly([[x,0,-4.78],[x+.252,0,-4.78],[x+.252,2.6,-4.78],[x,2.6,-4.78]],'#f7f8f2');poly([[x,0,-4.92],[x+.252,0,-4.92],[x+.252,2.6,-4.92],[x,2.6,-4.92]],'#f7f8f2')}
+for(let i=0;i<25;i++){let z=-4.85+i*.244;poly([[6.88,0,z],[6.88,0,z+.246],[6.88,2.6,z+.246],[6.88,2.6,z]],'#f5f7ef');poly([[7.02,0,z],[7.02,0,z+.246],[7.02,2.6,z+.246],[7.02,2.6,z]],'#f5f7ef')}
+poly([[-11,2.6,-4.92],[7,2.6,-4.92],[7,2.6,-4.78],[-11,2.6,-4.78]],'#ffffff');poly([[6.88,2.6,-4.85],[7.02,2.6,-4.85],[7.02,2.6,1.25],[6.88,2.6,1.25]],'#ffffff');
+// Framed exhibition images and a moving video display on the inner wall.
+function wallPicture(x,width,kind){let z=-4.76;poly([[x-width/2,1.05,z],[x+width/2,1.05,z],[x+width/2,2.18,z],[x-width/2,2.18,z]],'#42584b');poly([[x-width/2+.07,1.12,z+.01],[x+width/2-.07,1.12,z+.01],[x+width/2-.07,2.11,z+.01],[x-width/2+.07,2.11,z+.01]],kind==='video'?'#789c91':'#e4ddbb');if(kind==='video'){let t=Date.now()/900;poly([[x-width/2+.08,1.12,z+.02],[x+width/2-.08,1.12,z+.02],[x+width/2-.08,1.42+.08*Math.sin(t),z+.02],[x-width/2+.08,1.48,z+.02]],'#667e50');for(let i=0;i<7;i++)line([x-width/2+.25+i*width/7,1.13,z+.03],[x-width/2+.3+i*width/7,1.5+.12*Math.sin(t+i),z+.03],'#b8c87a',2);ball(x+.2*Math.sin(t),1.83,z+.04,.08,'#efc154')}else{for(let i=0;i<5;i++){let xx=x-width*.38+i*width*.18;line([xx,1.17,z+.03],[xx+.05,1.55+(i%3)*.12,z+.03],'#77934e',2);ball(xx+.05,1.55+(i%3)*.12,z+.04,.055,i%2?'#e9ad79':'#e7c354')}}}
+wallPicture(-9.8,1.4,'image');wallPicture(-7.4,1.4,'image');wallPicture(-4.85,1.6,'image');wallPicture(-1.3,3.2,'image');wallPicture(3.1,3.4,'video');
+function sidePicture(z){let x=6.86;poly([[x,1.05,z-.55],[x,1.05,z+.55],[x,2.13,z+.55],[x,2.13,z-.55]],'#526655');poly([[x-.01,1.12,z-.48],[x-.01,1.12,z+.48],[x-.01,2.06,z+.48],[x-.01,2.06,z-.48]],'#e7dcb9');for(let i=0;i<4;i++){let zz=z-.3+i*.2;line([x-.02,1.15,zz],[x-.02,1.65+(i%2)*.18,zz+.04],'#769355',2);ball(x-.03,1.65+(i%2)*.18,zz+.04,.055,'#e1aa82')}}sidePicture(-3.35);visitorWall();
+welcomeDesk();guestDesk();clicks=[];[...exhibits].sort((a,b)=>proj(a.x,0,a.z)[2]-proj(b.x,0,b.z)[2]).forEach(e=>station(e,exhibits.indexOf(e)));if(spin&&!drag)angle+=.0015;requestAnimationFrame(draw)}draw();
+})();</script></html>
